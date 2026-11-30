@@ -1,0 +1,4 @@
+interface:
+  display_name: "Local containers"
+  short_description: "Run local containers with Colima and Docker"
+  default_prompt: "Use $local-containers to start and verify the containers needed for this task."

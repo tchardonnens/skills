@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE</title>
+<style>
+/* ===== design tokens (paper + ink, isometric course style) ===== */
+:root{
+  --paper:#f4ebe0;--sheet:#f9f2e8;--card:#f8f0e6;--line:#ddd3c5;--line-soft:#e6ddd0;--line-strong:#c6bbac;
+  --ink:#1d1b18;--ink-2:#34302b;--muted:#6f6961;--muted-2:#8b847a;--edge:#46413b;
+  --green:#cfe3b2;--green-2:#b2d491;--green-3:#7fc278;--violet:#e7ddf5;--orange:#fcdcbd;--mint:#dff0de;
+  --blue:#bcd3ee;--yellow:#f6d98b;--pink:#f4c9cf;--rust:#d0683a;
+  --req:#e8894f;--res:#5fae63;
+  --radius:12px;--pop:1.5px 2.5px 0 var(--ink);
+  --card-shadow:inset 0 1px 0 #fff8,0 1px 0 #0000000d,0 10px 22px -16px #0000004d;
+  --font:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.65 var(--font)}
+main{max-width:1320px;margin:0 auto;padding:28px 24px 80px}
+h1{font-size:30px;line-height:1.15;margin:4px 0 6px;letter-spacing:-.01em}
+h2{font-size:18px;margin:40px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+.crumb,.sub,.muted{color:var(--muted)} .sub{max-width:900px;margin:0 0 16px}
+a{color:var(--ink);text-decoration-color:var(--rust);text-underline-offset:3px}
+code{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:12.5px}
+pre{background:var(--sheet);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;font:12.5px/1.6 var(--font);overflow:auto}
+
+/* pills, buttons, cards */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1.5px solid var(--ink);border-radius:999px;font-size:12px;font-weight:600;background:var(--orange);box-shadow:var(--pop)}
+.pill.green{background:var(--green)} .pill.violet{background:var(--violet)} .pill.blue{background:var(--blue)}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:999px;border:1.5px solid}
+.tag.problem{color:#b23a3a;background:#fbe1df;border-color:#e8a29b}
+.tag.technique{color:#1f63a0;background:#dfeaf7;border-color:#9fc0e2}
+.tag.result{color:#2a7a3d;background:var(--mint);border-color:#9ccc9a}
+.btn{font:600 13px var(--font);color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:7px 14px;cursor:pointer;box-shadow:var(--pop);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(1.5px,2.5px);box-shadow:none}
+.btn.primary{background:var(--green)} .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--card-shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px} .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.callout{border-radius:var(--radius);padding:12px 14px;border:1px solid #d5c8e2;background:var(--violet);font-size:13px}
+.callout b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.callout.good{background:#e8efd9;border-color:#c9d6b3} .callout.warn{background:#fdebd8;border-color:#efc79f}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.yes{color:#2a7a3d;font-weight:700} .no{color:#b23a3a;font-weight:700}
+
+/* ===== stepped diagram ===== */
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:16px}
+.stage{position:relative;border-radius:16px;border:1px solid var(--line);overflow:hidden;
+  background-color:var(--sheet);
+  background-image:repeating-linear-gradient(30deg,transparent 0 27px,var(--line-soft) 27px 28px),
+                   repeating-linear-gradient(150deg,transparent 0 27px,var(--line-soft) 27px 28px)}
+.stage svg{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
+.stage svg.drag{cursor:grabbing}
+.stage .tools{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+.legend{display:flex;gap:16px;padding:8px 14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;border:1.5px solid var(--ink)}
+.panel{display:flex;flex-direction:column;gap:12px}
+.panel .head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12px}
+.panel h3{font-size:19px;line-height:1.25;margin:0}
+.panel .body{font-size:13px;color:var(--ink-2)} .panel .body p{margin:0 0 10px}
+.panel .nav{margin-top:auto;display:grid;grid-template-columns:auto 1fr;gap:8px}
+.keys{font-size:11px;color:var(--muted);text-align:center}
+.rail{display:flex;justify-content:space-between;position:relative;margin-top:16px;padding:14px 18px 10px}
+.rail .track,.rail .fill{position:absolute;top:27px;height:3px;background:var(--line)}
+.rail .fill{background:var(--ink);transition:width .4s}
+.rail button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;line-height:1.35;text-align:center;color:var(--muted);z-index:1;flex:1 1 0;min-width:0}
+.rail button b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--edge);font-size:12px;color:var(--ink)}
+.rail button.done b{background:var(--green-2)} .rail button.on{color:var(--ink);font-weight:700}
+.rail button span{display:block;max-width:100%;overflow-wrap:anywhere}
+.rail button.on b{background:var(--green);box-shadow:var(--pop)}
+
+/* svg parts */
+.node{transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.node.off{opacity:0;transform:translateY(14px);pointer-events:none}
+.node.fresh{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.node.hot .top{stroke:var(--rust);stroke-width:3}
+@keyframes pop{0%{transform:scale(.85)}100%{transform:none}}
+.chip rect{fill:#fffdf8;stroke:var(--ink);stroke-width:2}
+.chip text{font:700 15px var(--font);fill:var(--ink)}
+.link{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.link.dashed{stroke-dasharray:6 6;stroke:var(--muted)} .link.bad{stroke:#c0453a}
+.dot{stroke:var(--ink);stroke-width:1.5}
+@media(max-width:1000px){.lesson,.grid2,.grid3{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* readable prose under the graph */
+.prose{max-width:920px;font-size:15.5px;line-height:1.75}
+.prose h2{font-size:22px;margin:48px 0 14px}
+.prose h3{font-size:16px;margin:0}
+.prose p{margin:0 0 14px}
+.prose .lead{font-size:16.5px;color:var(--ink-2)}
+.prose .small{font-size:13.5px;color:var(--muted)}
+.prose code{font-size:13.5px}
+.prose pre{font-size:13.5px;line-height:1.7;margin:0 0 16px;background:#fffaf2;border-color:var(--line-strong)}
+.prose .callout pre{margin:10px 0 0}
+.prose .callout{font-size:15px;margin:0 0 16px}
+.prose .card p{color:var(--ink-2)}
+.prose .card pre{margin:4px 0 12px}
+.prose table{font-size:14.5px;margin:0 0 16px}
+.prose td,.prose th{padding:10px 8px}
+.prose .grid2{margin-bottom:16px}
+.kind{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0 0 14px;box-shadow:var(--card-shadow)}
+.kind-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.kind-head h3{margin-right:6px}
+.list{padding-left:20px} .list li{margin-bottom:10px}
+
+/* code colors (YAML / env) */
+.prose pre{background:#2a2621;color:#efe6d8;border-color:#1d1b18}
+.hl-key{color:#9cc8f0} .hl-str{color:#b9dd8f} .hl-bool{color:#f6b26b} .hl-num{color:#f6b26b}
+.hl-com{color:#8f877c;font-style:italic} .hl-punct{color:#c9bfb1} .hl-env{color:#f4a6b0}
+
+/* readable body text: sans-serif for prose, mono only for code */
+:root{--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Helvetica,Arial,sans-serif}
+.prose p,.prose li,.prose td,.prose .callout,.prose .lead,.panel .body,.sub{font-family:var(--sans);letter-spacing:0}
+.prose p,.prose li,.prose td{font-size:16px;line-height:1.65;color:#2b2723}
+.prose .callout{font-size:15.5px}
+.prose .callout b,.prose th{font-family:var(--font)}
+.panel .body{font-size:15px;line-height:1.6}
+.prose code,.panel code{font-family:var(--font)}
+
+/* neutral badges: one ink outline, a small dot carries on/off */
+.badge{display:inline-flex;align-items:center;gap:7px;padding:2px 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--sheet);color:var(--ink-2);font:600 12px var(--font)}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--muted-2)} .badge i.on{background:#4f9a55}
+
+.tag.before{color:var(--ink-2);background:var(--sheet);border-color:var(--line-strong)}
+.tag.after{color:#2a7a3d;background:var(--mint);border-color:#9ccc9a}
+.panel .body pre{font-size:11.5px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:0 0 12px;background:#2a2621;color:#efe6d8;border-color:#1d1b18}
+@media(max-width:1000px){.lesson,.grid2,.grid3{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="crumb">TOPIC / subtopic</div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div><h1>TITLE</h1><p class="sub">One sentence: what the reader will understand by the end.</p></div>
+    <div style="display:flex;gap:8px"><span class="badge">DATE</span><span class="badge"><i class="on"></i>status</span></div>
+  </div>
+
+  <!-- stepped isometric diagram -->
+  <div class="lesson">
+    <div>
+      <div class="stage">
+        <div class="tools"><button class="btn" id="zin" title="Zoom in">+</button><button class="btn" id="zout" title="Zoom out">−</button><button class="btn" id="zfit" title="Fit (double-click)">⤢</button><button class="btn" id="replay">↻ Replay</button></div>
+        <svg id="dia" viewBox="0 0 1000 560" role="img" aria-label="diagram"></svg>
+        <div class="legend"><span><i style="background:var(--req)"></i>request</span><span><i style="background:var(--res)"></i>response</span></div>
+      </div>
+      <div class="card rail" id="rail" style="padding-top:14px"></div>
+    </div>
+    <aside class="card panel">
+      <div class="head"><span id="count"></span><span id="tag"></span></div>
+      <h3 id="stitle"></h3>
+      <div class="body" id="sbody"></div>
+      <div class="nav"><button class="btn" id="back">← Back</button><button class="btn primary" id="next"></button></div>
+      <div class="keys">← → step · R replay · drag to pan · ⌘/pinch to zoom</div>
+    </aside>
+  </div>
+
+  <!-- prose sections: wrap in .prose (sans body text, dark highlighted <pre>); use .kind cards, .badge (<i class="on"> = green dot), .card, .grid2/.grid3, .callout, table -->
+  <div class="prose">
+  <h2>Details</h2>
+<pre>global:
+  example:
+    enabled: false   # code blocks are highlighted automatically</pre>
+  <div class="grid3">
+    <div class="card"><h3>Point</h3><p class="muted">Short plain sentence.</p></div>
+    <div class="card"><h3>Point</h3><p class="muted">Short plain sentence.</p></div>
+    <div class="callout good"><b>Good to know</b>Short plain sentence.</div>
+  </div>
+  </div>
+</main>
+
+<script>
+/* ===== content: edit only this block =====
+   NODES: id -> {label (chip text), icon (emoji/short text on top), color (CSS var or hex), h (height, default 1.4)}
+          Positions are automatic: nodes are laid out in columns following the links (left -> right).
+          Optional: w,d (footprint, default 3), col/row to force a column or row, x,y to pin a node by hand.
+   STEPS: {title, short (rail label), tag: problem|technique|result|before|after, body (HTML),
+           show: node ids visible, hot: node ids highlighted,
+           links: [[from,to,opts]] opts: {kind:'req'|'res'|'both', style:'solid'|'dashed'|'bad', label, flow:true, bend}}
+   Links route around other boxes and labels pick a free spot automatically; set bend only to override. */
+const NODES={
+  user:{color:'var(--card)',label:'you',icon:'👤',h:.6},
+  lb:  {color:'var(--yellow)',label:'load balancer',icon:'⚖'},
+  app: {color:'var(--blue)',label:'app server',icon:'▤',h:2},
+  db:  {color:'var(--violet)',label:'database',icon:'🗄',h:1.6},
+};
+const STEPS=[
+  {title:'The problem',short:'Start',tag:'problem',show:['user'],
+   body:'<p>Plain explanation of the starting point.</p><div class="callout"><b>Key idea</b>One sentence the reader should remember.</div>'},
+  {title:'A request goes in',short:'Request',tag:'technique',show:['user','lb','app'],hot:['lb'],
+   links:[['user','lb',{kind:'req',flow:true,label:'GET /'}],['lb','app',{kind:'req',flow:true}]],
+   body:'<p>What happens on this hop.</p>'},
+  {title:'The answer comes back',short:'Response',tag:'result',show:['user','lb','app','db'],
+   links:[['user','lb',{kind:'both',flow:true}],['lb','app',{kind:'both',flow:true}],['app','db',{kind:'both',flow:true,label:'SELECT …'}]],
+   body:'<p>Wrap-up.</p><div class="callout good"><b>Good to know</b>Caveat or follow-up.</div>'},
+];
+
+/* ===== engine: auto layout, isometric boxes, routed links, moving dots, stepping ===== */
+const S=30, NS='http://www.w3.org/2000/svg', svg=document.getElementById('dia');
+const P=(x,y,z=0)=>[(x-y)*S*0.866, (x+y)*S*0.5 - z*S];   // 30° isometric projection
+const pts=a=>a.map(p=>P(...p).join(',')).join(' ');
+const el=(tag,attrs,parent=svg)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e};
+const shade=(c,k)=>`color-mix(in srgb, ${c} ${k}%, #2a241d)`;
+svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1d1b18"/></marker></defs>`;
+const linkLayer=el('g',{}), nodeLayer=el('g',{}), labelLayer=el('g',{}), dotLayer=el('g',{});
+const anchor=id=>{const n=NODES[id];return P(n.x+n.w/2,n.y+n.d/2,n.h/2)};
+const ids=Object.keys(NODES);
+ids.forEach(id=>{const n=NODES[id]; n.w??=3; n.d??=3; n.h??=1.4; n.color??='var(--card)'; n.pinned=n.x!=null&&n.y!=null;});
+
+// layered layout: column = longest link path from a source, row order follows the parents' rows
+const edges=[...new Map(STEPS.flatMap(s=>s.links||[]).filter(([a,b])=>NODES[a]&&NODES[b]).map(([a,b])=>[a+'>'+b,[a,b]])).values()];
+const col={}; ids.forEach(id=>col[id]=NODES[id].col??0);
+for(let k=0;k<ids.length;k++) edges.forEach(([a,b])=>{if(NODES[b].col==null&&col[b]<col[a]+1&&col[a]+1<ids.length) col[b]=col[a]+1});
+const cols=[]; ids.forEach(id=>(cols[col[id]]??=[]).push(id));
+const order={};
+cols.forEach(c=>{ if(!c) return;
+  const bary=id=>{const ps=edges.filter(([a,b])=>b===id&&order[a]!=null).map(([a])=>order[a]); return NODES[id].row??(ps.length?ps.reduce((s,v)=>s+v,0)/ps.length:c.indexOf(id))};
+  c.sort((a,b)=>bary(a)-bary(b)).forEach((id,i)=>order[id]=i);
+});
+const G={};
+function buildNodes(gx,gy){
+  // columns run left->right on screen (grid x+, y-), rows top->bottom (grid x+, y+), like a hand-placed layout
+  let cx=0;
+  cols.forEach(c=>{ if(!c) return; const free=c.filter(id=>!NODES[id].pinned);
+    const span=free.reduce((s,id)=>s+NODES[id].d+gy,-gy); let r=-span/2;
+    free.forEach(id=>{const n=NODES[id]; n.x=Math.round(cx+r); n.y=Math.round(r-cx); r+=n.d+gy;});
+    cx+=(Math.max(...c.map(id=>NODES[id].w))+gx)/2; });
+  nodeLayer.innerHTML='';
+  // draw back-to-front (sort by depth) so boxes overlap correctly
+  Object.entries(NODES).sort(([,a],[,b])=>(a.x+a.y)-(b.x+b.y)).forEach(([id,n])=>{
+    const g=el('g',{class:'node off'},nodeLayer), {x,y,w,d,h,color}=n;
+    g.style.transformOrigin=P(x+w/2,y+d/2,0).map(v=>v+'px').join(' ');
+    el('polygon',{points:pts([[x,y+d,-.25],[x+w,y+d,-.25],[x+w,y,-.25],[x+w+.35,y-.1,-.25],[x+w+.35,y+d+.25,-.25],[x+.1,y+d+.35,-.25]]),fill:'#0000001a'},g); // soft floor shadow
+    el('polygon',{points:pts([[x,y+d,0],[x+w,y+d,0],[x+w,y+d,h],[x,y+d,h]]),style:`fill:${shade(color,72)}`,stroke:'var(--edge)','stroke-width':1.5,'stroke-linejoin':'round'},g);
+    el('polygon',{points:pts([[x+w,y,0],[x+w,y+d,0],[x+w,y+d,h],[x+w,y,h]]),style:`fill:${shade(color,84)}`,stroke:'var(--edge)','stroke-width':1.5,'stroke-linejoin':'round'},g);
+    el('polygon',{class:'top',points:pts([[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]]),style:`fill:${color}`,stroke:'var(--edge)','stroke-width':1.5,'stroke-linejoin':'round'},g);
+    const [cx,cy]=P(x+w/2,y+d/2,h);
+    if(n.icon) el('text',{x:cx,y:cy+8,'text-anchor':'middle','font-size':22},g).textContent=n.icon;
+    if(n.label){ const [lx,ly]=P(x+w,y+d,0), c=el('g',{class:'chip'},g), r=el('rect',{y:ly+10,height:30,rx:15},c);
+      const t=el('text',{x:lx-10,y:ly+30,'text-anchor':'middle'},c); t.textContent=n.label;
+      const tw=t.getComputedTextLength()+26; r.setAttribute('x',lx-10-tw/2); r.setAttribute('width',tw); r.style.filter='drop-shadow(1.5px 2.5px 0 #1d1b18)'; }
+    G[id]=g; n.box=g.getBBox();
+  });
+}
+const hit=(a,b,m=0)=>a.x-m<b.x+b.width&&b.x-m<a.x+a.width&&a.y-m<b.y+b.height&&b.y-m<a.y+a.height;
+const area=(a,b)=>Math.max(0,Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y));
+let links=[], step=0, raf=0, t0=0;
+function drawLinks(spec,shown){
+  const clashes=[]; linkLayer.innerHTML=''; labelLayer.innerHTML=''; dotLayer.innerHTML=''; links=[];
+  const boxes=shown.map(id=>({id,b:NODES[id].box})), placed=[];
+  const curve=(x1,y1,x2,y2,bend)=>{const L=Math.hypot(x2-x1,y2-y1)||1; return [(x1+x2)/2-(y2-y1)/L*bend,(y1+y2)/2+(x2-x1)/L*bend]};
+  (spec||[]).forEach(([a,b,o={}],i)=>{
+    const [x1,y1]=anchor(a),[x2,y2]=anchor(b), others=boxes.filter(o=>o.id!==a&&o.id!==b).map(o=>o.b);
+    // route: pick the bend whose curve crosses the fewest other boxes
+    let bend=o.bend; if(bend==null){ let best=1e9;
+      for(const c of [0,40,-40,80,-80,130,-130,190,-190]){ const [mx,my]=curve(x1,y1,x2,y2,c); let n=0;
+        for(let k=1;k<20;k++){const u=k/20,px=(1-u)**2*x1+2*u*(1-u)*mx+u*u*x2,py=(1-u)**2*y1+2*u*(1-u)*my+u*u*y2;
+          n+=others.filter(r=>hit({x:px,y:py,width:0,height:0},r,8)).length;}
+        if(n<best){best=n;bend=c} if(!n) break; } }
+    const [mx,my]=curve(x1,y1,x2,y2,bend);
+    const p=el('path',{d:`M${x1},${y1} Q${mx},${my} ${x2},${y2}`,class:'link '+(o.style||''),'marker-end':'url(#ah)'},linkLayer);
+    if(o.kind==='both') p.setAttribute('marker-start','url(#ah)');
+    const len=p.getTotalLength(); p.style.strokeDasharray=o.style==='dashed'?'6 6':len; if(o.style!=='dashed'){p.style.strokeDashoffset=len;
+      p.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:600,delay:i*180,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});}
+    if(o.label){ const c=el('g',{class:'chip'},labelLayer), r=el('rect',{height:26,rx:13,style:'filter:drop-shadow(1.5px 2.5px 0 #1d1b18)'},c);
+      const t=el('text',{'text-anchor':'middle',style:'font-size:13px'},c); t.textContent=o.label; const tw=t.getComputedTextLength()+24;
+      // label: first spot along the link that covers no box and no other label
+      let best=null, bestA=1e18;
+      for(const u of [.5,.4,.6,.3,.7,.2,.8]) for(const dy of [-36,10,-60,34]){ const q=p.getPointAtLength(len*u), rc={x:q.x-tw/2,y:q.y+dy,width:tw,height:26};
+        const a=[...boxes.map(o=>o.b),...placed].reduce((s,b)=>s+area(rc,b),0); if(a<bestA){bestA=a;best=rc} if(!a) break; }
+      if(bestA) clashes.push(o.label);
+      placed.push(best); r.setAttribute('x',best.x); r.setAttribute('y',best.y); r.setAttribute('width',tw);
+      t.setAttribute('x',best.x+tw/2); t.setAttribute('y',best.y+18); }
+    if(o.flow){const kinds=o.kind==='both'?['req','res']:[o.kind||'req'];
+      kinds.forEach((k,j)=>links.push({p,len,dir:k==='res'?-1:1,dot:el('circle',{r:6.5,class:'dot',fill:`var(--${k})`},dotLayer),phase:j*.5+i*.13}));}
+  });
+  return clashes;
+}
+// widen the gaps until no two nodes (box + chip) touch and every step's link labels find a free spot
+{const maxLabel=Math.max(0,...STEPS.flatMap(s=>s.links||[]).map(l=>(l[2]?.label||'').length*8.6+24));
+ let gx=Math.max(4,Math.ceil(maxLabel/S)), gy=3, clashes=[];
+ for(let k=0;k<25;k++){ buildNodes(gx,gy); let sameCol=false, otherCol=false;
+   ids.forEach((a,i)=>ids.slice(i+1).forEach(b=>{ if(hit(NODES[a].box,NODES[b].box,8)) col[a]===col[b]?sameCol=true:otherCol=true; }));
+   clashes=sameCol||otherCol?[]:STEPS.flatMap(s=>drawLinks(s.links,s.show));
+   if(!sameCol&&!otherCol&&!clashes.length) break; if(sameCol||clashes.length) gy++; if(otherCol||clashes.length) gx++; }
+ clashes.forEach(l=>console.warn(`link label "${l}" still overlaps something; pin nodes with x/y or set bend`));}
+function tick(t){ // one loop moves every dot along its path
+  links.forEach(l=>{const u=((t-t0)/2200+l.phase)%1, d=(l.dir>0?u:1-u)*l.len, q=l.p.getPointAtLength(d);
+    l.dot.setAttribute('cx',q.x); l.dot.setAttribute('cy',q.y); l.dot.style.opacity=t-t0<500?0:Math.min(1,Math.sin(u*Math.PI)*3);});
+  raf=requestAnimationFrame(tick);
+}
+const $=id=>document.getElementById(id);
+$('rail').innerHTML='<div class="track" id="track"></div><div class="fill" id="fill"></div>'+STEPS.map((s,i)=>`<button data-i="${i}"><b>${i+1}</b><span>${(s.short||'').replace(' · ','<br>')}</span></button>`).join('');
+function go(i){
+  const prev=STEPS[step]?.show||[]; step=Math.max(0,Math.min(STEPS.length-1,i)); const s=STEPS[step];
+  Object.entries(G).forEach(([id,g])=>{const on=s.show.includes(id); g.classList.toggle('off',!on);
+    g.classList.toggle('hot',(s.hot||[]).includes(id)); g.classList.toggle('fresh',on&&!prev.includes(id)&&i!==0);});
+  drawLinks(s.links,s.show); t0=performance.now();
+  $('count').textContent=`STEP ${step+1} / ${STEPS.length}`; $('tag').innerHTML=s.tag?`<span class="tag ${s.tag}">${s.tag}</span>`:'';
+  $('stitle').textContent=s.title; $('sbody').innerHTML=s.body||'';
+  $('back').disabled=step===0; $('next').textContent=step<STEPS.length-1?`Next: ${STEPS[step+1].short||'next'} →`:'Start over ↺';
+  document.querySelectorAll('#rail button').forEach((b,k)=>{b.classList.toggle('on',k===step);b.classList.toggle('done',k<step)});
+  const bs=[...document.querySelectorAll('#rail button b')]; const cx=b=>b.offsetLeft+b.offsetWidth/2, x0=cx(bs[0]);  // track runs circle centre to circle centre
+  $('track').style.left=$('fill').style.left=x0+'px'; $('track').style.width=(cx(bs.at(-1))-x0)+'px'; $('fill').style.width=(cx(bs[step])-x0)+'px';
+  history.replaceState(null,'','#'+(step+1));
+}
+$('back').onclick=()=>go(step-1); $('next').onclick=()=>go(step<STEPS.length-1?step+1:0); $('replay').onclick=()=>go(step);
+$('rail').onclick=e=>{const b=e.target.closest('button'); if(b) go(+b.dataset.i)};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('next').click(); if(e.key==='ArrowLeft')go(step-1); if(e.key==='r'||e.key==='R')go(step)});
+// self-check: every step only references known nodes
+STEPS.forEach((s,i)=>[...s.show,...(s.hot||[]),...(s.links||[]).flatMap(l=>[l[0],l[1]])].forEach(id=>console.assert(NODES[id],`step ${i+1}: unknown node ${id}`)));
+// fit the viewBox to every node (visible or not) so the camera never moves between steps
+{const b=nodeLayer.getBBox(), pad=60; const home=[b.x-pad,b.y-pad,b.width+2*pad,b.height+2*pad]; let vb=[...home];
+ const apply=()=>svg.setAttribute('viewBox',vb.join(' '));
+ // zoom around a point given in svg coordinates; k<1 zooms in
+ const zoom=(k,cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2)=>{k=Math.min(Math.max(k,home[2]/8/vb[2]),home[2]*1.5/vb[2]);
+   vb=[cx-(cx-vb[0])*k,cy-(cy-vb[1])*k,vb[2]*k,vb[3]*k]; apply();};
+ const toSvg=e=>{const r=svg.getBoundingClientRect();return [vb[0]+(e.clientX-r.left)/r.width*vb[2],vb[1]+(e.clientY-r.top)/r.height*vb[3]]};
+ // ctrl/cmd+wheel or trackpad pinch zooms; plain wheel keeps scrolling the page
+ svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return; e.preventDefault(); zoom(Math.exp(e.deltaY*0.01),...toSvg(e));},{passive:false});
+ let drag=null;
+ svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vb:[...vb]}; svg.setPointerCapture(e.pointerId); svg.classList.add('drag');});
+ svg.addEventListener('pointermove',e=>{if(!drag)return; const r=svg.getBoundingClientRect();
+   vb[0]=drag.vb[0]-(e.clientX-drag.x)/r.width*vb[2]; vb[1]=drag.vb[1]-(e.clientY-drag.y)/r.height*vb[3]; apply();});
+ const end=()=>{drag=null; svg.classList.remove('drag');}; svg.addEventListener('pointerup',end); svg.addEventListener('pointercancel',end);
+ const fit=()=>{vb=[...home]; apply();}; svg.addEventListener('dblclick',fit);
+ $('zin').onclick=()=>zoom(1/1.3); $('zout').onclick=()=>zoom(1.3); $('zfit').onclick=fit;
+ addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoom(1/1.3); if(e.key==='-')zoom(1.3); if(e.key==='0')fit();});
+ apply();}
+step=-1; go((+location.hash.slice(1)||1)-1); raf=requestAnimationFrame(tick);
+// tiny YAML / KEY=value highlighter for the code blocks under the graph
+{const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+ const val=v=>{const m=v.match(/^(\s*)(.*?)(\s*)$/), x=m[2];
+   const cls=/^(true|false|null)$/.test(x)?'bool':/^-?\d+(\.\d+)?$/.test(x)?'num':x?'str':'';
+   return m[1]+(cls?`<span class="hl-${cls}">${esc(x)}</span>`:'')+m[3]};
+ const line=l=>{let com='';const h=l.search(/(^|\s)#/);if(h>=0){com=`<span class="hl-com">${esc(l.slice(h))}</span>`;l=l.slice(0,h)}
+   let m;
+   if(m=l.match(/^(\s*)(- )?([\w.\-]+)(:)(.*)$/)) return m[1]+(m[2]?`<span class="hl-punct">- </span>`:'')+`<span class="hl-key">${esc(m[3])}</span><span class="hl-punct">:</span>`+val(m[5])+com;
+   if(m=l.match(/^([A-Z][A-Z0-9_]*)(=)(.*)$/)) return `<span class="hl-env">${m[1]}</span><span class="hl-punct">=</span>`+val(m[3])+com;
+   return esc(l)+com};
+ document.querySelectorAll('.prose pre, .panel pre').forEach(pre=>pre.innerHTML=pre.textContent.split('\n').map(line).join('\n'));}
+</script>
+</body>
+</html>

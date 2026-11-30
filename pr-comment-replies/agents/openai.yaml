@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Comment Replies"
+  short_description: "Write and post short, clear PR replies"
+  default_prompt: "Use $pr-comment-replies to reply to comments on my pull request."

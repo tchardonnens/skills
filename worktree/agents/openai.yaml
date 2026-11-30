@@ -1,0 +1,4 @@
+interface:
+  display_name: "Worktree"
+  short_description: "Use dashboard worktree helpers locally"
+  default_prompt: "Use $worktree to create or inspect a dashboard worktree."
