@@ -1,0 +1,4 @@
+interface:
+  display_name: "Seven Sins"
+  short_description: "Review a branch with one equal pass for each of seven sins."
+  default_prompt: "Run seven-sins on the current branch."

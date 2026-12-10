@@ -14,7 +14,7 @@ Copy `assets/template.html` to `~/Dev/html-explainers/<name>.html` and edit it. 
 - **Design tokens** in `:root` (`--paper`, `--ink`, `--green`, `--violet`, `--orange`, `--blue`, `--yellow`, `--rust`, …) plus ready classes: `.card`, `.pill`, `.btn` / `.btn.primary`, `.tag.problem|technique|result`, `.callout` / `.good` / `.warn`, tables, `.grid2` / `.grid3`.
 - **A stepped diagram**: an isometric stage on the left, a step panel on the right (title, tag, body, Back/Next) and a numbered rail below. Arrow keys step, R replays, and `#3` in the URL opens step 3.
 - **The engine.** Only edit the `NODES` and `STEPS` block at the top of the script:
-  - `NODES`: a `color` token, a chip `label`, an `icon` drawn on the top face, and optionally a height `h`. **No positions**: the engine places nodes in columns that follow the links (a source on the left, its targets to the right), orders each column by its parents, and widens the gaps until no box, chip, or link label touches another. Override only if needed: `col`/`row` to force a column or order, `x, y` to pin a node, `w, d` for a bigger footprint.
+  - `NODES`: a `color` token, a chip `label`, an `icon` drawn on the top face (a name from `ICONS`, see Icons below), and optionally a height `h`. **No positions**: the engine places nodes in columns that follow the links (a source on the left, its targets to the right), orders each column by its parents, and widens the gaps until no box, chip, or link label touches another. Override only if needed: `col`/`row` to force a column or order, `x, y` to pin a node, `w, d` for a bigger footprint.
   - `STEPS`: `show` (visible nodes), `hot` (outlined in rust), `links` (`[from, to, {kind:'req'|'res'|'both', style:'dashed'|'bad', label, flow, bend}]`), and `body` HTML. Links bend around boxes they would cross, and link labels pick the first free spot along the link. Set `bend` only to override.
   - The engine draws the boxes back to front, fits the camera to every node so it never moves between steps, draws links in, and moves request (orange) and response (green) dots along them in one `requestAnimationFrame` loop. Nodes that appear in a step pop in.
 
@@ -27,6 +27,38 @@ Copy `assets/template.html` to `~/Dev/html-explainers/<name>.html` and edit it. 
 
 Delete the stepped section if a page doesn't need a diagram. Keep the tokens and component classes either way.
 
+## Icons
+
+Set `icon` to a name from the template's `ICONS` set; the engine draws it as an ink line icon printed on the lid. Pick by what the service does, and use the same icon for the same role across pages:
+
+| Role | `icon` |
+|---|---|
+| person, end user | `user` |
+| web UI, frontend | `browser` |
+| outside SaaS, third party (Slack, GitHub, Notion…) | `globe` |
+| webhook or event receiver | `webhook` |
+| load balancer, API gateway, proxy | `gateway` |
+| router, dispatcher, matcher | `route` |
+| app server, API service | `server` |
+| background worker | `worker` |
+| consumer that picks up events and starts work | `consumer` |
+| queue, event stream, topic | `queue` |
+| database | `database` |
+| one table or row | `table` |
+| cache | `cache` |
+| object storage, bucket | `storage` |
+| workflow engine, orchestrator (Temporal) | `workflow` |
+| scheduler, cron, timeout | `clock` |
+| secrets, credentials, tokens | `key` |
+| auth, permissions, policy | `shield` |
+| LLM, model, agent | `llm` |
+| notification | `bell` |
+| email | `mail` |
+| code, repo, SDK | `code` |
+| run, execution | `play` |
+
+If no role fits, add a 24×24 stroke-only icon to `ICONS` (Lucide paths work as is) instead of using an emoji. Emoji still render, as a fallback.
+
 ## Rules
 
 - Keep the palette, the font, and the hard-shadow chips and buttons. Don't add dark mode, gradients, glow, or other fonts.
@@ -35,6 +67,6 @@ Delete the stepped section if a page doesn't need a diagram. Keep the tokens and
 - Keep nodes on one row or diagonal when you can, and reuse node slots across steps; every extra node widens the camera for all steps.
 - Show the real callers of a service (e.g. UI → backend → service), and pick one concrete example request (e.g. a web search tool call) rather than every path.
 - One idea per step, 1–3 short sentences in `body`, and at most one `.callout`. Tables and prose go below the diagram in `.card`s.
-- Don't write coordinates; let the layout place nodes. Check the console after editing: the self-check asserts that every node a step uses exists, and warns `link label "…" still overlaps something` if the layout could not clear a label. Fix that with `col`/`row`, a pinned `x, y`, or `bend`.
+- Don't write coordinates; let the layout place nodes. Check the console after editing: the self-check asserts that every node a step uses exists and every icon name is in `ICONS`, and warns `link label "…" still overlaps something` if the layout could not clear a label. Fix that with `col`/`row`, a pinned `x, y`, or `bend`.
 - Before you hand a page over, open it in a browser (Chrome DevTools MCP, `file://` URL), take a screenshot, step through every step, and fix overlaps.
 - Pages generated by a script (`*-src/` folders) keep their script. Put the tokens and classes in the script's template instead of hand-editing the output.
