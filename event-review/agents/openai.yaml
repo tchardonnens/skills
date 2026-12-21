@@ -1,0 +1,4 @@
+interface:
+  display_name: "Event Review"
+  short_description: "Review an event request through seven checks."
+  default_prompt: "Review this event request with event-review."

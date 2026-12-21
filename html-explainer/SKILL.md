@@ -59,6 +59,20 @@ Set `icon` to a name from the template's `ICONS` set; the engine draws it as an 
 
 If no role fits, add a 24×24 stroke-only icon to `ICONS` (Lucide paths work as is) instead of using an emoji. Emoji still render, as a fallback.
 
+## Mistral pixel icons
+
+For Mistral-branded pixel art, use the design system icons instead of drawing your own: `~/Dev/html-explainers/mistral-pixel-icons.js` (140 icons from `ts/packages/ui`; browse them at `https://docs.localhost/mistral-pixel-icons.html`).
+
+```html
+<script src="mistral-pixel-icons.js"></script>   <!-- pages live next to it in ~/Dev/html-explainers -->
+<i data-mpi="rocket"></i>                          <!-- sized by font-size, 1em by default -->
+```
+
+- In JS (node lids, cards): `MistralPixelIcons.svg("cat-workflows")` returns the SVG string.
+- Monochrome set (`check-pixel`, `bell-pixel`, `flag-pixel`…) follows `color`; the decorative, `cat-*` and `illustration-*` sets keep their palette.
+- `catapult-publish` inlines the library automatically when a single page links it.
+- To refresh from the repo: `~/Dev/html-explainers/mistral-pixel-icons-src/build.sh && python3 build.py` (in that folder).
+
 ## Rules
 
 - Keep the palette, the font, and the hard-shadow chips and buttons. Don't add dark mode, gradients, glow, or other fonts.
