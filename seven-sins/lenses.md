@@ -53,7 +53,9 @@ Apply the full thermo-nuclear bar ([SKILL.md](/Users/thomas.chardonnens/Dev/dash
    - a cache entry published before the thing it caches is ready
    - a check on a snapshot read outside the write transaction
 
-**Check:** write each finding as a trace: starting state, each actor's step in order, the end state that violates the invariant. With three or more actors, or a revision or lifecycle protocol, recommend a TLA+ model or extending an existing one (`primitive-kit/formal`, `ts/cli/formal`, the integrations OAuth refresh model). Use the `pstack:statechart` or `pstack:create-formal-verification-skill` skills for that.
+**Check:** if the repo's Makefile has a `formal` target, run `make formal` and report the command and result; a failure is a finding, with the model checker's counterexample as its trace. The models are written by hand, so a pass only counts if they still match the code: compare each changed step, lock and shared variable with its model, and report any drift as a finding. If the target can't run (missing Java or `tla2tools.jar`), say so instead of reporting *clean*.
+
+Write each finding as a trace: starting state, each actor's step in order, the end state that violates the invariant. With three or more actors, or a revision or lifecycle protocol, recommend a TLA+ model or extending an existing one (`primitive-kit/formal`, `ts/cli/formal`, the integrations OAuth refresh model). Use the `pstack:statechart` or `pstack:create-formal-verification-skill` skills for that.
 
 ## 5. Production
 
